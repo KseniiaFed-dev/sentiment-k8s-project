@@ -1,0 +1,19 @@
+FROM eclipse-temurin:17-jdk-alpine AS build
+WORKDIR /app
+COPY SentimentServer.java .
+RUN javac SentimentServer.java
+
+RUN $JAVA_HOME/bin/jlink \
+  --add-modules java.base,jdk.httpserver \
+  --strip-debug \
+  --no-man-pages \
+  --no-header-files \
+  --compress=2 \
+  --output /jre
+
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=build /jre /jre
+COPY --from=build /app/SentimentServer.class .
+EXPOSE 8080
+CMD ["/jre/bin/java","SentimentServer"]
